@@ -5,17 +5,17 @@
 The browser viewer for a Souvenance Box (`.mem`): Records, Connect (graph and list) and Data. Plain JavaScript, no
 framework, no dependencies, no build step, no `package.json`.
 
-The four files are byte-identical to `../souv/souv/viewer/`, which other places copy from: souv's export
-(`html.viewer_files()` in `../souv/souv/html.py`), the website (`../Website/souvenance/viewer`) and the app
+The four files are byte-identical to `../box_cli/box_cli/viewer/`, which other places copy from: box-cli's export
+(`html.viewer_files()` in `../box_cli/box_cli/html.py`), the website (`../Website/souvenance/viewer`) and the app
 (`../Souvenance/Packages/BoxesCore/Sources/BoxesCore/Resources/`, where `ROCrateTests` fails when the copies drift).
-A change here has to land in `../souv/souv/viewer/` too, or the other way round; `diff -rq ../souv/souv/viewer . -x .git -x CLAUDE.md` shows drift.
+A change here has to land in `../box_cli/box_cli/viewer/` too, or the other way round; `diff -rq ../box_cli/box_cli/viewer . -x .git -x CLAUDE.md` shows drift.
 
 ## Commands
 
 - Run: open `index.html` in a browser (works from `file://`) and drop a `.mem` on it. Boxes to try: `../box-fixtures/mem/`, `../box-examples/`.
 - `?box=<url of a .mem>` only works over http(s): `python3 -m http.server` here, then `http://localhost:8000/?box=…`.
-- Tests: there are none in this repo. The model's tests are `../souv/tests/viewer.test.js`, which loads
-  `../souv/souv/viewer/model.js` (not this copy) against `../box-fixtures`: `cd ../souv && node --test tests/`.
+- Tests: there are none in this repo. The model's tests are `../box_cli/tests/viewer.test.js`, which loads
+  `../box_cli/box_cli/viewer/model.js` (not this copy) against `../box-fixtures`: `cd ../box_cli && node --test tests/`.
   One test: `node --test --test-name-pattern='<name>' tests/`.
 
 ## Architecture
@@ -25,7 +25,7 @@ Two scripts, loaded in order by plain `<script>` tags, each an IIFE:
 - `model.js` → `window.SouvModel` (or `module.exports` under Node). No DOM, so Node can test it. Holds the zip reader
   (`unzip`, with the size limits of `../box-fixtures/Format.md` §10), the `Box` class (items from `*.meta.json`
   sidecars, `relations.jsonl`, `relation-labels.json`, the class lineage, `path`, `table`), and the Markdown, RTF,
-  CSV and ICS readers. It reads a Box the way `../souv/souv/box.py` does; `Format.md` is the spec.
+  CSV and ICS readers. It reads a Box the way `../box_cli/box_cli/box.py` does; `Format.md` is the spec.
 - `viewer.js` — all DOM. One `state` object, a hash router (`#records/<id>`, `#connect/list|graph`, `#data/<class>`),
   and `render()` rebuilds the whole page from `state` on every change. `h()` and `s()` create HTML and SVG elements.
 

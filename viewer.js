@@ -1,4 +1,4 @@
-/* souv viewer: Records, Connect (graph and List) and Data for any Box, as Souvenance shows them (Design/Home.md,
+/* box-cli viewer: Records, Connect (graph and List) and Data for any Box, as Souvenance shows them (Design/Home.md,
  * Design/Properties.md §4). Every view has filter, group, show and sort. Works from file:// and http(s)://: the Box
  * comes from ro-crate-preview_files/box.js beside an exported Box, from a dropped or chosen .mem, or, on a
  * website, from ?box=<url of a .mem>. Text from the Box only ever becomes text nodes and attribute values. */
@@ -99,14 +99,15 @@
     route();
   }
 
-  // ── Where we are: #records/<id>, #connect, #data/<class> ───────────────────────────────────────────────────
+  // ── Where we are: #records/<id>, #connect, #data/<class>, and #<id> alone: a thing's web name ───────────────────────────────────────────────────
   function go(view, id) {
     const hash = '#' + view + (id ? '/' + id : '');
     if (location.hash === hash) route(); else location.hash = hash;
   }
   addEventListener('hashchange', () => box && route());
   function route() {
-    const [view, id] = location.hash.slice(1).split('/');
+    let [view, id] = location.hash.slice(1).split('/');
+    if (box.items.has(view.toUpperCase())) [view, id] = ['records', view.toUpperCase()];
     state.view = ['records', 'connect', 'data'].includes(view) ? view : 'records';
     if (state.view === 'records' && id && box.items.has(id)) state.item = id;
     if (state.view === 'data' && id && box.items.has(id)) state.data.cls = id;
@@ -268,7 +269,7 @@
     return h('article', { class: 'sv-card', 'aria-label': meta.title }, parts);
   }
 
-  /** The item's own content, by what its file is (as souv's static preview shows it). */
+  /** The item's own content, by what its file is (as box-cli's static preview shows it). */
   async function content(it) {
     const ext = M.extension(it.path), type = it.meta.type;
     if ((type === 'image' || type === 'sketch') && IMAGES.has(ext)) {

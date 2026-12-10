@@ -1,4 +1,4 @@
-/* souv viewer: a Box read in the browser, as souv/box.py reads it (box-fixtures/Format.md). No DOM here, so Node can
+/* box-cli viewer: a Box read in the browser, as box_cli/box.py reads it (box-fixtures/Format.md). No DOM here, so Node can
  * test it: text is turned into plain trees ({t: tag, a: attributes, c: children} or a string) that the viewer builds
  * with createElement and text nodes only. A Box is untrusted input: nothing from it ever becomes HTML. */
 (function (root) {
@@ -92,6 +92,15 @@
     return box;
   }
 
+  /** The day of a vCard's BDAY as 1990-05-04, or null, also for a birthday without a year (as box.py). */
+  function cardBirthday(text) {
+    const line = text.replace(/\r\n/g, '\n').replace(/\n /g, '').split('\n').find((x) => /^BDAY[:;]/i.test(x) && x.includes(':'));
+    const found = line && /^(\d{4})-?(\d{2})-?(\d{2})/.exec(line.slice(line.indexOf(':') + 1).trim());
+    if (!found || line.toUpperCase().includes('X-APPLE-OMIT-YEAR=' + found[1])) return null;
+    const day = found.slice(1).join('-'), date = new Date(day + 'T00:00:00Z');
+    return !isNaN(date) && date.toISOString().startsWith(day) ? day : null;
+  }
+
   class Box {
     constructor(source, prefix, names) {
       this.source = source;
@@ -124,6 +133,12 @@
         if (!meta || typeof meta !== 'object' || !meta.id || !meta.type || !meta.title) return;
         if (!this.items.has(uid(meta.id))) this.items.set(uid(meta.id), { id: uid(meta.id), path, meta });
       });
+
+      // A contact's Born is its card's BDAY, over one in the sidecar.
+      await Promise.all([...this.items.values()].filter((it) => it.meta.type === 'person' && /\.vcf$/i.test(it.path)).map(async (it) => {
+        const day = cardBirthday((await this.text(it.path)) || '');
+        if (day) it.meta.properties = { ...it.meta.properties, Born: day };
+      }));
 
       this.relations = [];
       if (names.has('relations.jsonl')) {
@@ -213,7 +228,7 @@
       return it.meta.created || '';
     }
 
-    /** The shortest chain of relations from a to b, either way round (souv path). Steps: {r, backwards, id}. */
+    /** The shortest chain of relations from a to b, either way round (box-cli path). Steps: {r, backwards, id}. */
     path(a, b, withClasses) {
       const steps = new Map();
       const add = (k, v) => { if (!steps.has(k)) steps.set(k, []); steps.get(k).push(v); };
