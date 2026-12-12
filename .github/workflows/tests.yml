@@ -1,0 +1,25 @@
+name: tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  in-step:
+    # The four files are byte-identical to box_cli/box_cli/viewer (AGENTS.md): land a change there too.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: box-viewer
+      - uses: actions/checkout@v4
+        with:
+          repository: souvenance-org/box_cli
+          path: box_cli
+      - name: Same as box_cli's viewer
+        run: |
+          for f in index.html model.js viewer.css viewer.js; do cmp "box_cli/box_cli/viewer/$f" "box-viewer/$f"; done && echo in step
