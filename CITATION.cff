@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use box-viewer, please cite it as below."
+type: software
+title: box-viewer
+abstract: "Open a Souvenance Box (.mem) in the browser: its records, how they relate (as a graph or a list) and its data. Plain JavaScript, no dependencies, no build step."
+authors:
+  - given-names: Bas
+    family-names: Meijer
+    affiliation: Sunshine IT
+    orcid: "https://orcid.org/0009-0000-7483-5228"
+license: MIT
+repository-code: "https://github.com/souvenance-org/box-viewer"
+url: "https://sunshine-it.eu/souvenance/"
+keywords:
+  - viewer
+  - knowledge graph
+  - linked data
+  - JavaScript
+  - Souvenance
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25497075"
+    description: "The Box format: a Souvenance Box, the format box-viewer reads"
+  - type: doi
+    value: "10.5281/zenodo.25501992"
+    description: "box-cli, all versions, which puts the same viewer in a Box's export"
