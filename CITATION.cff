@@ -8,6 +8,7 @@ authors:
     family-names: Meijer
     affiliation: Sunshine IT
     orcid: "https://orcid.org/0009-0000-7483-5228"
+doi: "10.5281/zenodo.25502918"
 license: MIT
 repository-code: "https://github.com/souvenance-org/box-viewer"
 url: "https://sunshine-it.eu/souvenance/"
@@ -18,6 +19,9 @@ keywords:
   - JavaScript
   - Souvenance
 identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25502918"
+    description: "box-viewer, all versions (Zenodo concept DOI)"
   - type: doi
     value: "10.5281/zenodo.25497075"
     description: "The Box format: a Souvenance Box, the format box-viewer reads"
